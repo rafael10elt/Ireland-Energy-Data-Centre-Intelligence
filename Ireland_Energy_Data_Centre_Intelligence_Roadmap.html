@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ireland Energy & Data Centre Intelligence — Roadmap</title>
+<style>
+:root{--ink:#17243a;--muted:#607086;--line:#dce4ee;--blue:#1459a6;--teal:#087e75;--paper:#fff;--bg:#f3f6fa}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,Arial,sans-serif}
+.wrap{max-width:1180px;margin:auto;padding:28px 20px}.hero{background:linear-gradient(125deg,#102e50,#145b86 65%,#087e75);color:white;padding:42px;border-radius:20px}
+.hero h1{font-size:clamp(2rem,4vw,3.3rem);line-height:1.1;margin:12px 0}.hero p{max-width:850px;color:#e5eff8}.pill{display:inline-block;border:1px solid #ffffff66;border-radius:30px;padding:4px 11px;margin:4px;font-size:.8rem}
+.layout{display:grid;grid-template-columns:245px 1fr;gap:22px;margin-top:22px}.toc,.panel{background:var(--paper);border:1px solid var(--line);border-radius:15px;padding:22px}.toc{position:sticky;top:15px;height:max-content}.toc a{display:block;color:var(--muted);padding:4px 0;text-decoration:none;font-size:.9rem}.toc a:hover{color:var(--blue)}.panel{margin-bottom:17px}h2{font-size:1.5rem;margin:0 0 12px}h3{margin:20px 0 8px;font-size:1.08rem}.muted{color:var(--muted)}.callout{background:#e8f5f0;border-left:4px solid var(--teal);padding:13px 16px;border-radius:7px;margin:15px 0}.warning{background:#fff4dc;border-color:#c18a21}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.mini{border:1px solid var(--line);border-radius:10px;padding:14px}table{width:100%;border-collapse:collapse;font-size:.9rem;margin:12px 0}td,th{text-align:left;padding:9px;border-bottom:1px solid var(--line);vertical-align:top}th{background:#f0f4f8}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#102033;color:#e8f0f8;padding:15px;border-radius:9px;font-size:.84rem}code{background:#eef2f6;padding:2px 4px;border-radius:4px}.phase{border:1px solid var(--line);padding:15px;border-radius:10px;margin:12px 0}.phase h3{margin:0 0 7px}.tag{background:#eaf2fb;color:#174c7c;padding:2px 7px;border-radius:5px;font-size:.78rem}
+footer{text-align:center;color:var(--muted);font-size:.85rem;padding:20px}
+@media(max-width:820px){.layout{grid-template-columns:1fr}.toc{position:static}.grid{grid-template-columns:1fr}.hero{padding:27px}}
+@media print{body{background:white}.layout{display:block}.toc{position:static}.panel{break-inside:avoid}}
+</style></head><body><div class="wrap">
+<header class="hero"><div>PROJECT SOURCE OF TRUTH · ROADMAP · VERSION 1.0</div>
+<h1>Ireland Energy &amp; Data Centre Intelligence</h1>
+<p>An end-to-end Data Analytics and Data Engineering project investigating Ireland’s electricity demand, data centre consumption, renewable generation and weather patterns using public, documented datasets.</p>
+<span class="pill">Data Analytics</span><span class="pill">Data Engineering</span><span class="pill">Python / ETL</span><span class="pill">PostgreSQL / SQL</span><span class="pill">Power BI</span><span class="pill">Privacy-aware</span></header>
+<div class="layout"><aside class="toc"><b>Navigate</b>
+<a href="#charter">1. Project charter</a><a href="#questions">2. Business questions</a><a href="#sources">3. Sources & licensing</a><a href="#architecture">4. Architecture</a><a href="#pipeline">5. Pipeline engineering</a><a href="#model">6. Database model</a><a href="#quality">7. Data quality</a><a href="#analysis">8. Analysis plan</a><a href="#bi">9. Power BI</a><a href="#governance">10. Privacy & governance</a><a href="#roadmap">11. Delivery phases</a><a href="#repo">12. Repository</a><a href="#done">13. Definition of done</a><a href="#ai">14. AI-assisted coding</a><a href="#decisions">15. Decisions</a></aside>
+<main>
+<section class="panel" id="charter"><h2>1. Project charter</h2>
+<p><b>Purpose:</b> build a reproducible analytics solution combining official Irish electricity, data centre, weather and regulatory information to investigate long-term trends, renewable contribution, demand patterns and potential system-planning pressures.</p>
+<div class="callout"><b>Evidence-first rule:</b> do not begin with the conclusion that data centres cause an energy crisis. Separate published facts, calculated metrics, statistical associations, hypotheses and interpretation.</div>
+<div class="grid"><div class="mini"><b>Audience</b><br>Data Analytics, BI, Data Operations, Energy Analytics and Data Centre Operations hiring managers.</div><div class="mini"><b>Geography</b><br>Republic of Ireland is the default. All-Island figures must be explicitly labelled and never silently mixed with Republic-only statistics.</div><div class="mini"><b>Data policy</b><br>Public/licensed data only. No personal data or confidential site-level operations.</div><div class="mini"><b>Project status</b><br>Phase 4 — PostgreSQL model and loader prepared. Five official sources have provisional CSVs and quality reports; DDL and idempotent load commands are written but not run against a database.</div></div>
+<h3>Objectives</h3><ul><li>Acquire multiple official datasets and preserve original source files.</li><li>Build a maintainable ETL/ELT pipeline with repeatable runs, incremental loading where supported, logging and recovery.</li><li>Design PostgreSQL storage and an analytics-ready dimensional model.</li><li>Apply data-quality rules and reconcile outputs against source publications.</li><li>Explore electricity demand, data centre consumption, renewable generation and weather relationships.</li><li>Deliver Power BI dashboards and transparent documentation.</li></ul>
+<h3>Non-goals</h3><ul><li>Not an official EirGrid, CSO, Met Éireann, CRU, SEAI or Government product.</li><li>No grid control, official forecasting or operational recommendations.</li><li>No personal, household-meter, customer or employee data.</li><li>No claims about a specific site's consumption or local grid constraint without authoritative evidence.</li></ul></section>
+
+<section class="panel" id="questions"><h2>2. Business questions & hypotheses</h2>
+<table><tr><th>ID</th><th>Question</th><th>Evidence</th></tr>
+<tr><td>BQ-01</td><td>How has electricity demand evolved?</td><td>Demand series, peaks, averages, period and geography.</td></tr>
+<tr><td>BQ-02</td><td>How has data centre electricity consumption changed?</td><td>CSO annual/quarterly series and methodology.</td></tr>
+<tr><td>BQ-03</td><td>What share of measured electricity consumption is attributable to data centres?</td><td>Aligned numerator/denominator, period and definition.</td></tr>
+<tr><td>BQ-04</td><td>How does renewable generation contribute to supply?</td><td>Generation by technology and relevant dispatch-down.</td></tr>
+<tr><td>BQ-05</td><td>How are weather variables associated with demand and generation?</td><td>Time-aligned weather and grid observations.</td></tr>
+<tr><td>BQ-06</td><td>What do official planning/regulatory documents say about capacity challenges?</td><td>CRU/EirGrid publications, separated from time-series evidence.</td></tr></table>
+<h3>Hypotheses to test</h3><ul><li>H1: Data centre electricity consumption has increased over the available historical period.</li><li>H2: Electricity demand has seasonal and intraday patterns.</li><li>H3: Wind generation is associated with wind conditions, subject to location and system constraints.</li><li>H4: Temperature is associated with demand, with seasonal/calendar effects.</li><li>H5: Data centre growth is relevant to national planning; national aggregates cannot prove local causality.</li></ul></section>
+
+<section class="panel" id="sources"><h2>3. Data sources, acquisition & licensing</h2>
+<table><tr><th>Provider</th><th>Planned use</th><th>Official source</th></tr>
+<tr><td>EirGrid</td><td>System demand, generation, fuel mix, wind/solar, interconnection, dispatch-down.</td><td><a href="https://www.eirgrid.ie/grid/system-and-renewable-data-reports">System & Renewable Data Reports</a> · <a href="https://www.smartgriddashboard.com/">Smart Grid Dashboard</a></td></tr>
+<tr><td>CSO</td><td>Metered data centre consumption and other customer groups.</td><td><a href="https://www.cso.ie/en/statistics/energy/datacentresmeteredelectricityconsumption/">Data Centres Metered Electricity Consumption</a></td></tr>
+<tr><td>Met Éireann</td><td>Historical station weather: temperature, rainfall, wind.</td><td><a href="https://www.met.ie/climate/available-data">Available Climate Data</a></td></tr>
+<tr><td>CRU</td><td>Regulatory policy and data centre grid-connection context.</td><td><a href="https://www.cru.ie/">CRU</a></td></tr>
+<tr><td>SEAI / EirGrid reports</td><td>National energy balance, generation adequacy and system planning.</td><td><a href="https://www.seai.ie/data-and-insights/seai-statistics/key-publications/national-energy-balance">SEAI National Energy Balance</a></td></tr></table>
+<div class="callout warning"><b>Licensing gate:</b> public visibility is not automatic permission to redistribute. Check the exact licence for each dataset before publishing raw files or derived extracts. Record the licence, source URL, access date and attribution.</div>
+<h3>Mandatory EirGrid attribution</h3><pre>Supported by EirGrid Group Data</pre>
+<p>For EirGrid Group datasets covered by its Open Data Licence, include this exact statement wherever data is used, adapted, published or redistributed. Display it in the website footer, relevant dashboard/report pages and repository documentation. Link to the <a href="https://www.smartgriddashboard.com/ZDYWZqEcUgUcSEYbALFxw%3D%3D/open-data-license/">EirGrid Group Open Data Licence</a>.</p>
+<p>The licence also requires protection of EirGrid intellectual-property rights, including logos, design rights, patents and trademarks. Do not use the EirGrid logo or imply endorsement/partnership without permission. This attribution does not replace separate CSO, Met Éireann, SEAI or third-party requirements.</p>
+<h3>Source registry fields</h3><pre>source_id, provider, dataset_name, dataset_url, access_method,
+file_format, frequency, geographic_scope, historical_start,
+historical_end, units, licence_name, licence_url,
+required_attribution, access_date, last_checked_at,
+refresh_expectation, redistribution_allowed, notes</pre></section>
+
+<section class="panel" id="architecture"><h2>4. Target architecture</h2><pre>OFFICIAL SOURCES
+ EirGrid | CSO | Met Éireann | CRU | SEAI
+                 |
+                 v
+        EXTRACT / INGESTION
+   APIs / downloads / CSV / XLSX
+                 |
+                 v
+             RAW LAYER
+ Original files + metadata + checksum
+                 |
+                 v
+       STAGING / TRANSFORMATION
+ Python + Pandas + SQL + schema checks
+                 |
+                 v
+          POSTGRESQL DATABASE
+ raw -> staging -> curated -> analytics
+                 |
+                 v
+       DATA QUALITY / RECONCILIATION
+                 |
+                 v
+          POWER BI SEMANTIC MODEL
+       dimensions + facts + DAX
+                 |
+                 v
+           NETLIFY PROJECT SITE</pre>
+<table><tr><th>Layer</th><th>Tool</th><th>Purpose</th></tr><tr><td>Development</td><td>VS Code</td><td>Code, SQL, debugging, docs.</td></tr><tr><td>Ingestion/ETL</td><td>Python, Pandas, requests</td><td>Extraction and transformation.</td></tr><tr><td>Database</td><td>PostgreSQL</td><td>Relational storage and SQL.</td></tr><tr><td>DB client</td><td>DBeaver</td><td>Inspect/query database.</td></tr><tr><td>BI</td><td>Power BI Desktop, Power Query, DAX</td><td>Semantic model and reports.</td></tr><tr><td>Version control</td><td>Git/GitHub</td><td>History, issues, releases.</td></tr><tr><td>Website</td><td>Netlify</td><td>Public project presentation.</td></tr><tr><td>Automation</td><td>GitHub Actions (later)</td><td>Scheduled runs after local reliability.</td></tr></table>
+<p>Supabase may host PostgreSQL if connectivity, security and plan limits are suitable. Local PostgreSQL is fine initially. Never expose database passwords, service-role keys or privileged credentials in browser code or GitHub.</p></section>
+
+<section class="panel" id="pipeline"><h2>5. Real pipeline: core engineering requirements</h2>
+<p>Pipeline engineering is a primary learning outcome. The project must demonstrate how data is acquired, processed, loaded, monitored, recovered and maintained.</p>
+<div class="grid"><div class="mini"><b>Repeatability</b>Same inputs/code produce consistent outputs.</div><div class="mini"><b>Idempotency</b>Reruns do not duplicate records.</div><div class="mini"><b>Incremental loads</b>Load changes where source metadata supports it; otherwise use controlled full refreshes.</div><div class="mini"><b>Observability</b>Run IDs, timestamps, rows read/loaded/rejected, status and errors.</div><div class="mini"><b>Quality gates</b>Invalid data is flagged/quarantined, not silently published.</div><div class="mini"><b>Recovery</b>Retries, reruns and backfills without corrupting curated tables.</div><div class="mini"><b>Lineage</b>Trace batches to source files, URLs and ingestion runs.</div><div class="mini"><b>Freshness</b>Expose last checked and last successful load by source.</div></div>
+<h3>Pipeline run sequence</h3><ol><li>Read source registry/configuration.</li><li>Create unique run ID and start log record.</li><li>Check source availability and expected schema.</li><li>Download/read into raw; preserve original.</li><li>Calculate checksum and record retrieval metadata.</li><li>Validate schema, types, timestamps, units and geography.</li><li>Transform to canonical names/types.</li><li>Run quality tests; quarantine failed rows with reason codes.</li><li>Load staging and upsert curated records using stable keys.</li><li>Reconcile counts and aggregates.</li><li>Mark run successful/partial/failed and record errors.</li><li>Refresh analytical views and Power BI as appropriate.</li><li>Publish run status and freshness.</li></ol>
+<h3>Operational tables</h3><ul><li><code>data_source_registry</code> — source metadata, licence, cadence, attribution.</li><li><code>etl_execution_log</code> — one record per execution.</li><li><code>etl_file_manifest</code> — filename, checksum, retrieval time, URL and row count.</li><li><code>etl_rejected_records</code> — rejected rows and reasons.</li><li><code>data_quality_results</code> — test outcomes by source/run/rule.</li></ul>
+<h3>Maturity stages</h3><ol><li>Local manual execution with logs and safe reruns.</li><li>Parameterised CLI and environment configuration.</li><li>Scheduled execution via GitHub Actions or suitable scheduler.</li><li>Alerts, freshness monitoring, retries, backfills and runbook.</li></ol>
+<div class="callout"><b>Rule:</b> do not automate a fragile pipeline. Prove local extraction, transformation, loading and reruns first.</div></section>
+
+<section class="panel" id="model"><h2>6. Database and analytical model</h2><p>Use PostgreSQL schemas such as <code>raw</code>, <code>staging</code>, <code>curated</code> and <code>analytics</code>. Model each dataset at its actual source grain.</p>
+<table><tr><th>Table</th><th>Grain / content</th></tr><tr><td><code>curated.grid_observations</code></td><td>System timestamp and series/scope.</td></tr><tr><td><code>curated.generation_observations</code></td><td>Timestamp, technology, geography.</td></tr><tr><td><code>curated.weather_observations</code></td><td>Weather station and observation timestamp.</td></tr><tr><td><code>curated.data_centre_consumption</code></td><td>Published CSO period and measure.</td></tr><tr><td><code>curated.dispatch_down</code></td><td>Published period, technology and type.</td></tr><tr><td><code>analytics.dim_date</code></td><td>Calendar dimension.</td></tr><tr><td><code>analytics.dim_geography</code></td><td>Geographic scope definitions.</td></tr><tr><td><code>analytics.dim_weather_station</code></td><td>Station metadata.</td></tr><tr><td><code>analytics.fact_*</code></td><td>Facts at documented source grain.</td></tr></table>
+<ul><li>Never join quarterly/annual data centre totals to 15-minute rows in a way that repeats totals.</li><li>Aggregate grid/weather to a common daily or monthly grain for comparisons, documenting aggregation logic.</li><li>Keep Republic of Ireland and All-Island data distinct.</li><li>Use timezone-aware timestamps; document UTC/local conversions and daylight-saving transitions.</li><li>Include units in column names, e.g. <code>system_demand_mw</code>, <code>consumption_gwh</code>, <code>temperature_c</code>.</li><li>Preserve source values and document transformed values.</li></ul></section>
+
+<section class="panel" id="quality"><h2>7. Data quality and validation</h2>
+<table><tr><th>Rule</th><th>Example</th><th>Action</th></tr><tr><td>Schema</td><td>Required columns/types exist.</td><td>Fail batch if critical fields missing.</td></tr><tr><td>Uniqueness</td><td>Business key unique.</td><td>Quarantine or documented deduplication.</td></tr><tr><td>Completeness</td><td>Required timestamp/value not null.</td><td>Measure; never invent values.</td></tr><tr><td>Validity</td><td>Units/values within defensible bounds.</td><td>Flag anomalies for review.</td></tr><tr><td>Temporal</td><td>Expected intervals and timestamp order.</td><td>Identify gaps and DST effects.</td></tr><tr><td>Referential</td><td>Station/source/geography key exists.</td><td>Reject/quarantine orphans.</td></tr><tr><td>Reconciliation</td><td>Aggregates agree with published totals.</td><td>Investigate scope, definition and rounding.</td></tr><tr><td>Freshness</td><td>Latest successful load meets source cadence.</td><td>Flag stale data.</td></tr></table>
+<p>Missing measurement is not the same as a measured zero. Report received/accepted/rejected rows, missingness, duplicates, last successful load and reconciliation status.</p></section>
+
+<section class="panel" id="analysis"><h2>8. Analysis and statistical plan</h2>
+<h3>Data centre consumption</h3><ul><li>Annual and quarterly consumption (GWh).</li><li>Share of total metered electricity consumption.</li><li>Year-over-year and period-over-period growth.</li><li>Comparison with other published customer groups.</li><li>Trend breaks and changes in statistical methodology.</li></ul>
+<pre>Data Centre Share (%) =
+  Data Centre Consumption / Total Consumption * 100</pre>
+<p>Numerator and denominator must match reporting period, geography and statistical definition.</p>
+<h3>Grid and renewables</h3><ul><li>Average, peak and minimum system demand.</li><li>Generation by technology and renewable contribution.</li><li>Imports/exports where definitions permit.</li><li>Dispatch-down, constraint and curtailment using source definitions.</li><li>Seasonal, daily and intraday patterns.</li></ul>
+<h3>Weather</h3><ul><li>Temperature versus demand, accounting for season and time of day.</li><li>Wind speed versus wind generation, with station representativeness caveats.</li><li>Weather patterns by season/region.</li><li>Pearson/Spearman correlation where appropriate; regression only with documented assumptions and diagnostics.</li></ul>
+<div class="callout warning"><b>Interpretation safeguards:</b> correlation is not causation. National consumption does not prove a local grid constraint. One weather station does not represent every wind farm or all of Ireland. Do not manufacture hourly detail from annual/quarterly totals. Label forecasts/scenarios and disclose assumptions.</div></section>
+
+<section class="panel" id="bi"><h2>9. Power BI deliverables</h2><table><tr><th>Page</th><th>Purpose / metrics</th></tr><tr><td>Executive Overview</td><td>Latest published period, data centre consumption/share, demand, renewable share.</td></tr><tr><td>Data Centre Energy Trends</td><td>GWh, share, YoY growth, quarterly trend, customer-group comparison.</td></tr><tr><td>Grid & Renewable Generation</td><td>Demand, wind/solar, imports/exports, dispatch-down.</td></tr><tr><td>Weather & Energy</td><td>Temperature, wind, rainfall and aligned demand/generation relationships.</td></tr></table>
+<p>Define measures before writing DAX and validate them against SQL. Include units, period, geographic scope, source notes and EirGrid attribution where applicable. Do not label data live unless the source and refresh process support live updates.</p></section>
+
+<section class="panel" id="governance"><h2>10. Privacy, security and governance</h2>
+<div class="callout"><b>Privacy-by-design:</b> planned inputs are public energy, weather, regulatory and aggregated statistical data. The project must not ingest personal data. GDPR applicability depends on the actual data processed; public availability alone does not make personal data anonymous.</div>
+<ul><li>No personal, employee, customer or household records.</li><li>No confidential site-level data centre operations.</li><li>Keep credentials in environment variables/GitHub Secrets; never commit them.</li><li>Use least-privilege database accounts and secure connections.</li><li>Review exact dataset licences and attributions before publication.</li><li>Do not publish provider logos or imply endorsement.</li><li>Document lineage, source ownership, retention and limitations.</li></ul>
+<p>Do not claim GDPR certification. Describe the project accurately as designed to avoid processing personal data and to apply privacy and data-governance principles.</p>
+<h3>Required EirGrid credit</h3><pre>Supported by EirGrid Group Data</pre>
+<p>Place this exact credit in the Netlify footer, README and relevant dashboards/reports when EirGrid Group licensed data is used. Include other providers' credits where required.</p></section>
+
+<section class="panel" id="roadmap"><h2>11. Detailed delivery roadmap</h2><p>Indicative duration: 8–10 weeks at about 8–12 hours/week. Actual timing depends on source formats and access.</p>
+<div class="phase"><h3>Phase 0 — Repository and environment</h3><p class="muted">Foundation · 0.5–1 week</p><ul><li>Confirm GitHub repository and Netlify site URLs.</li><li>Set up folders and branch strategy.</li><li>Create Python virtual environment and dependency file.</li><li>Confirm VS Code, Python, PostgreSQL, DBeaver, Power BI and Git.</li><li>Add <code>.gitignore</code>, <code>.env.example</code> and secrets policy.</li></ul><b>Exit:</b> project runs locally; no secrets committed.</div>
+<div class="phase"><h3>Phase 1 — Requirements and source inventory</h3><p class="muted">Scope/feasibility · 0.5–1 week</p><ul><li>Finalise business questions and metric definitions.</li><li>Inspect exact source datasets and metadata.</li><li>Record frequency, coverage, units, licence and attribution.</li><li>Download representative samples.</li><li>Document source cadence and limitations.</li></ul><b>Exit:</b> MVP samples validated and reuse conditions documented.</div>
+<div class="phase"><h3>Phase 2 — Raw ingestion</h3><p class="muted">Extraction · 1 week</p><ul><li>Implement a source adapter per dataset.</li><li>Preserve immutable raw files and retrieval metadata.</li><li>Calculate checksums and create file manifest.</li><li>Handle unavailable sources and malformed files.</li><li>Add source/date parameters.</li></ul><b>Exit:</b> raw data traceable and replayable.</div>
+<div class="phase"><h3>Phase 3 — Transformation and quality</h3><p class="muted">Standardisation · 1 week</p><ul><li>Define canonical schemas and units.</li><li>Standardise timestamps and geography.</li><li>Implement schema, null, uniqueness, range and temporal checks.</li><li>Quarantine invalid rows with reason codes.</li><li>Generate quality reports.</li></ul><b>Exit:</b> accepted data passes checks and exceptions are visible.</div>
+<div class="phase"><h3>Phase 4 — PostgreSQL model and loading</h3><p class="muted">Storage · 1 week</p><ul><li>Create raw/staging/curated/analytics schemas.</li><li>Implement DDL, keys, constraints and indexes.</li><li>Implement staging loads and idempotent upserts.</li><li>Add execution log, file manifest and rejected-record tables.</li><li>Validate SQL aggregates against source files.</li></ul><b>Exit:</b> repeatable loads with no duplicate records on rerun.</div>
+<div class="phase"><h3>Phase 5 — Pipeline operations</h3><p class="muted">Reliability · 1 week</p><ul><li>Create one pipeline entry point.</li><li>Add structured logs, run IDs and error handling.</li><li>Implement retry/backfill procedure where appropriate.</li><li>Add freshness checks and source-specific update logic.</li><li>Test interrupted runs and safe reruns.</li><li>Add GitHub Actions only after local reliability.</li></ul><b>Exit:</b> pipeline can be run, diagnosed, rerun and maintained.</div>
+<div class="phase"><h3>Phase 6 — Exploratory analysis</h3><p class="muted">Insights · 1 week</p><ul><li>Profile data and establish baseline metrics.</li><li>Analyse data centre consumption.</li><li>Analyse grid demand and renewable generation.</li><li>Align weather and grid data at defensible grain.</li><li>Test hypotheses and document limitations.</li></ul><b>Exit:</b> findings reproducible from SQL/notebooks.</div>
+<div class="phase"><h3>Phase 7 — Power BI</h3><p class="muted">BI delivery · 1–1.5 weeks</p><ul><li>Build dimensional model and relationships.</li><li>Create documented DAX measures.</li><li>Build four report pages.</li><li>Validate measures against SQL.</li><li>Add source notes, units, scope and attribution.</li></ul><b>Exit:</b> report filters correctly and metrics reconcile.</div>
+<div class="phase"><h3>Phase 8 — Testing, governance and security</h3><p class="muted">QA · 0.5–1 week</p><ul><li>Run pipeline and analytical tests.</li><li>Review licences and attributions.</li><li>Scan repository for secrets/private files.</li><li>Verify no personal/confidential data entered.</li><li>Document known issues and limitations.</li></ul><b>Exit:</b> release checklist passes.</div>
+<div class="phase"><h3>Phase 9 — Documentation and publication</h3><p class="muted">Release · 0.5–1 week</p><ul><li>Complete README and technical documentation.</li><li>Publish Netlify site.</li><li>Add dashboard screenshots and selected findings.</li><li>Add attribution and independent-project disclaimer.</li><li>Create release tag and final case study.</li><li>Prepare 5-minute and 15-minute walkthroughs.</li></ul><b>Exit:</b> another person can understand and reproduce the pipeline.</div></section>
+
+<section class="panel" id="repo"><h2>12. Suggested repository structure</h2><pre>ireland-energy-data-centre-intelligence/
+├── index.html
+├── README.md
+├── Ireland_Energy_Data_Centre_Intelligence_Roadmap.html
+├── LICENSE
+├── .gitignore
+├── .env.example
+├── requirements.txt
+├── pyproject.toml
+├── config/sources.example.yaml
+├── data/
+│   ├── raw/          # normally gitignored
+│   ├── staging/      # normally gitignored
+│   ├── processed/    # publish only if permitted
+│   └── samples/      # licence-cleared samples only
+├── src/energy_intel/
+│   ├── extract/
+│   ├── transform/
+│   ├── load/
+│   ├── quality/
+│   ├── pipeline/
+│   └── common/
+├── sql/{ddl,staging,curated,analytics,validation}/
+├── tests/{unit,integration,data_quality}/
+├── notebooks/
+├── powerbi/
+├── docs/
+│   ├── project-requirements.md
+│   ├── data-dictionary.md
+│   ├── data-sources-and-licences.md
+│   ├── architecture.md
+│   ├── pipeline-runbook.md
+│   ├── data-quality.md
+│   ├── data-governance.md
+│   ├── methodology-and-limitations.md
+│   └── decisions/
+├── reports/figures/
+└── .github/workflows/</pre>
+<p>Keep raw files, large extracts, local databases, secrets and files whose licences prohibit redistribution out of Git. Use Git LFS/external storage only if genuinely required.</p></section>
+
+<section class="panel" id="done"><h2>13. Definition of done</h2><ul><li>Source registry identifies provider, dataset, licence, attribution, geography, frequency and access date.</li><li>Raw data is preserved and traceable to source and run.</li><li>Pipeline runs end-to-end from documented instructions.</li><li>Rerunning a batch does not create duplicates.</li><li>Failures are logged and diagnosable.</li><li>Quality rules produce visible results; rejected rows are traceable.</li><li>PostgreSQL model and data dictionary are documented.</li><li>SQL metrics and Power BI measures reconcile.</li><li>Time zones, units, geography and different frequencies are handled transparently.</li><li>Analysis distinguishes evidence, association, hypothesis and causality.</li><li>Privacy, security, licences and attributions are reviewed.</li><li>README enables another person to understand setup, execution, tests and limitations.</li><li>Netlify site says the project is independent, not an official provider product.</li></ul></section>
+
+<section class="panel" id="ai"><h2>14. AI-assisted development rules</h2><p>AI may help write code, SQL, tests and documentation. The project owner remains responsible for understanding, testing and approving all generated work.</p><ul><li>Work on one issue/phase at a time; do not generate the whole system in one prompt.</li><li>Provide repository structure, relevant files, requirements and acceptance criteria.</li><li>Require explanations of design choices, assumptions, dependencies and security implications.</li><li>Request tests with meaningful pipeline changes.</li><li>Never paste secrets, private data or restricted source material into AI tools.</li><li>Run code locally, inspect SQL and compare outputs with source data.</li><li>Use branches and small commits; review diffs.</li><li>Do not claim features/tests/integrations work until actually executed and verified.</li><li>Document material AI assistance where appropriate.</li></ul><h3>Prompt template</h3><pre>Context:
+Relevant files:
+Objective:
+Requirements:
+Constraints:
+Expected input and output:
+Acceptance criteria:
+Tests required:
+Security / licensing considerations:
+
+Inspect the existing implementation before changing it.
+Explain changes and list commands to validate them.
+Do not invent APIs, source fields or successful test results.</pre></section>
+
+<section class="panel" id="decisions"><h2>15. Decision log and open items</h2><table><tr><th>Item</th><th>Current position</th><th>Status</th></tr><tr><td>Project name</td><td>Ireland Energy & Data Centre Intelligence</td><td><span class="tag">Agreed</span></td></tr><tr><td>Analytical focus</td><td>Demand, data centre consumption, renewables, weather</td><td><span class="tag">Agreed</span></td></tr><tr><td>EirGrid attribution</td><td>Exact statement for datasets covered by its Open Data Licence</td><td><span class="tag">Required</span></td></tr><tr><td>Other licences</td><td>Verify each exact dataset separately</td><td><span class="tag">Ongoing</span></td></tr><tr><td>Database</td><td>Local PostgreSQL first; Supabase if suitable</td><td><span class="tag">To confirm</span></td></tr><tr><td>Scheduler</td><td>Reliable local pipeline first; GitHub Actions later</td><td><span class="tag">Agreed approach</span></td></tr><tr><td>GitHub / Netlify URLs</td><td>Add actual URLs after confirmation</td><td><span class="tag">Pending</span></td></tr><tr><td>Dataset coverage/cadence</td><td>Confirm during source feasibility</td><td><span class="tag">Pending</span></td></tr></table>
+<h3>Change control</h3><p>When scope, sources, technology or metric definitions change, update this roadmap, README, source registry and technical documentation together. Record material architectural decisions in <code>docs/decisions/</code> with date, context, options and consequences.</p>
+<div class="callout"><b>Current status:</b> Phase 4 — PostgreSQL schemas, curated tables and idempotent loader prepared (2026-12-01). Five official sources have raw files, provisional CSVs and quality reports; the local database service is not running, so DDL and loads remain unexecuted. No findings or dashboards are validated.</div></section>
+
+<section class="panel"><h2>Official reference links</h2><ul><li><a href="https://www.smartgriddashboard.com/ZDYWZqEcUgUcSEYbALFxw%3D%3D/open-data-license/">EirGrid Group Open Data Licence</a></li><li><a href="https://www.eirgrid.ie/grid/system-and-renewable-data-reports">EirGrid System and Renewable Data Reports</a></li><li><a href="https://www.cso.ie/en/statistics/energy/datacentresmeteredelectricityconsumption/">CSO Data Centres Metered Electricity Consumption</a></li><li><a href="https://www.met.ie/climate/available-data">Met Éireann Available Climate Data</a></li><li><a href="https://www.cru.ie/">CRU</a></li><li><a href="https://www.seai.ie/data-and-insights/seai-statistics/key-publications/national-energy-balance">SEAI National Energy Balance</a></li><li><a href="https://www.dataprotection.ie/">Data Protection Commission</a></li></ul></section>
+</main></div><footer>Independent portfolio project · Roadmap v1.0 · Source data subject to each provider’s licence and terms</footer></div></body></html>
+
+
+

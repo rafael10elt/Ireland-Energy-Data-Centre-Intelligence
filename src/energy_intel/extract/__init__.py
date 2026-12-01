@@ -1,0 +1,1 @@
+"""CSO source extraction adapters."""
